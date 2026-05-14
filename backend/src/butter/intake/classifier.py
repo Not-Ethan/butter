@@ -43,6 +43,6 @@ class DocumentClassifier:
             kind = DocumentKind(kind_str)
         except ValueError:
             kind = DocumentKind.UNKNOWN
-        return ClassificationResult(
-            kind=kind, confidence=float(call.input.get("confidence", 0.0))
-        )
+        raw_conf = float(call.input.get("confidence", 0.0))
+        confidence = max(0.0, min(1.0, raw_conf))
+        return ClassificationResult(kind=kind, confidence=confidence)

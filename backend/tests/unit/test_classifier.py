@@ -42,3 +42,22 @@ async def test_missing_kind_falls_back_to_unknown():
     classifier = DocumentClassifier(llm=llm)
     result = await classifier.classify(content_blocks=[{"type": "text", "text": "?"}])
     assert result.kind == DocumentKind.UNKNOWN
+
+
+async def test_out_of_range_confidence_is_clamped():
+    high = _FakeLLM(
+        ToolCall(name="classify_document", input={"kind": "mls_listing", "confidence": 1.5})
+    )
+    low = _FakeLLM(
+        ToolCall(name="classify_document", input={"kind": "mls_listing", "confidence": -0.2})
+    )
+    assert (
+        await DocumentClassifier(llm=high).classify(
+            content_blocks=[{"type": "text", "text": "x"}]
+        )
+    ).confidence == 1.0
+    assert (
+        await DocumentClassifier(llm=low).classify(
+            content_blocks=[{"type": "text", "text": "x"}]
+        )
+    ).confidence == 0.0
