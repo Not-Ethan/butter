@@ -49,17 +49,27 @@ def _emit_terms_facts(result: ExtractionResult) -> list[tuple[str, Any]]:
         return []
     out: list[tuple[str, Any]] = []
     for field in _LEAF_PATHS_TERMS:
-        v = getattr(terms, field)
+        v = getattr(terms, field, None)
         if v is not None:
             out.append((f"terms.{field}", v))
     for field in ("inspection_days", "financing_days", "appraisal_days", "home_sale_days"):
-        v = getattr(terms.contingencies, field)
+        v = getattr(terms.contingencies, field, None)
         if v is not None:
             out.append((f"terms.contingencies.{field}", v))
     return out
 
 
 def _emit_party_facts(result: ExtractionResult) -> list[tuple[str, Any]]:
+    """Emit buyers/sellers with index-based path keys.
+
+    KNOWN LIMITATION (v0): the index in `parties.buyers[N]` is doc-relative.
+    If buyers[0] conflicts and buyers[1] resolves, the resolved party is
+    appended to deal.parties.buyers but lands at runtime index 0, not 1.
+    Provenance keys still reflect the original doc-relative position. The
+    UI is expected to treat deal.parties.buyers as an unordered set and
+    consult provenance separately. Entity matching across docs is a v1+
+    concern.
+    """
     out: list[tuple[str, Any]] = []
     parties = result.facts.parties
     for idx, buyer in enumerate(parties.buyers):
