@@ -1,6 +1,6 @@
 from enum import StrEnum
 
-from sqlalchemy import BigInteger, String
+from sqlalchemy import BigInteger, Enum, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from butter.models.base import Base
@@ -22,7 +22,15 @@ class Document(Base):
 
     deal_id: Mapped[str] = mapped_column(String(64), index=True)
     owner_user_id: Mapped[str] = mapped_column(String(64), index=True)
-    kind: Mapped[DocumentKind] = mapped_column(String(32), default=DocumentKind.UNKNOWN)
+    kind: Mapped[DocumentKind] = mapped_column(
+        Enum(
+            DocumentKind,
+            values_callable=lambda e: [m.value for m in e],
+            native_enum=False,
+            length=32,
+        ),
+        default=DocumentKind.UNKNOWN,
+    )
     storage_key: Mapped[str] = mapped_column(String(512))
     original_filename: Mapped[str] = mapped_column(String(255))
     content_type: Mapped[str] = mapped_column(String(128))
