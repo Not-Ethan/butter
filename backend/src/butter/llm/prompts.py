@@ -19,9 +19,12 @@ The deal schema:
 Rules:
 1. Set ONLY fields the document evidences. Leave others null/empty.
 2. Do not guess. If you cannot read a value, omit it.
-3. The state is Maryland; counties are MD counties.
-4. Year_built triggers pre_1978 automatically when known < 1978.
-5. county in {Montgomery, Prince Georges, Washington DC} triggers gcaar_region.
+3. Default jurisdiction is Maryland; use real MD county names for `county`
+   (e.g., Montgomery, Prince Georges, Howard, Anne Arundel, Baltimore).
+4. year_built < 1978 triggers situation_flags.pre_1978 = true.
+5. The GCAAR region is DC + Montgomery County + Prince Georges County. Set
+   situation_flags.gcaar_region = true when the property is in DC or in
+   one of those two MD counties. For DC properties, set county = "DC".
 """.strip()
 
 

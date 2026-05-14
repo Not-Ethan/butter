@@ -1,10 +1,17 @@
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
-from butter.llm.client import LLMClient, ToolCall
+import pytest
+
+from butter.llm.client import LLMClient, LLMError, ToolCall
+
+FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "responses"
 
 
 class _FakeAnthropic:
+    """Async fake of the AsyncAnthropic client."""
+
     def __init__(self, response):
         self._response = response
         self.last_payload = None
@@ -13,7 +20,7 @@ class _FakeAnthropic:
         def __init__(self, parent):
             self._parent = parent
 
-        def create(self, **kwargs):
+        async def create(self, **kwargs):
             self._parent.last_payload = kwargs
             return self._parent._response
 
@@ -22,21 +29,19 @@ class _FakeAnthropic:
         return self._Messages(self)
 
 
-def _build_fake_response(payload_path: str):
-    raw = json.loads(Path(payload_path).read_text())
-    resp = type("Resp", (), {})()
+def _build_fake_response(payload_path: Path):
+    raw = json.loads(payload_path.read_text())
+    resp = SimpleNamespace()
     resp.content = [
-        type("Block", (), {"type": "tool_use", "name": b["name"], "input": b["input"]})()
+        SimpleNamespace(type="tool_use", name=b["name"], input=b["input"])
         for b in raw["content"]
     ]
-    resp.usage = type("U", (), raw["usage"])()
+    resp.usage = SimpleNamespace(**raw["usage"])
     return resp
 
 
 async def test_tool_call_extraction_from_response():
-    fake_response = _build_fake_response(
-        "tests/fixtures/responses/classifier_pre_approval.json"
-    )
+    fake_response = _build_fake_response(FIXTURES / "classifier_pre_approval.json")
     fake = _FakeAnthropic(fake_response)
     client = LLMClient(api_key="test", _anthropic=fake)
     result = await client.call_with_tool(
@@ -51,9 +56,7 @@ async def test_tool_call_extraction_from_response():
 
 
 async def test_system_prompt_is_marked_for_caching():
-    fake_response = _build_fake_response(
-        "tests/fixtures/responses/classifier_pre_approval.json"
-    )
+    fake_response = _build_fake_response(FIXTURES / "classifier_pre_approval.json")
     fake = _FakeAnthropic(fake_response)
     client = LLMClient(api_key="test", _anthropic=fake)
     await client.call_with_tool(
@@ -69,9 +72,7 @@ async def test_system_prompt_is_marked_for_caching():
 
 
 async def test_cache_system_false_passes_plain_string():
-    fake_response = _build_fake_response(
-        "tests/fixtures/responses/classifier_pre_approval.json"
-    )
+    fake_response = _build_fake_response(FIXTURES / "classifier_pre_approval.json")
     fake = _FakeAnthropic(fake_response)
     client = LLMClient(api_key="test", _anthropic=fake)
     await client.call_with_tool(
@@ -81,3 +82,17 @@ async def test_cache_system_false_passes_plain_string():
         cache_system=False,
     )
     assert fake.last_payload["system"] == "plain prompt"
+
+
+async def test_raises_llm_error_when_no_tool_use_block():
+    resp = SimpleNamespace(
+        content=[SimpleNamespace(type="text", text="some text")],
+        usage=SimpleNamespace(input_tokens=10, output_tokens=10),
+    )
+    client = LLMClient(api_key="test", _anthropic=_FakeAnthropic(resp))
+    with pytest.raises(LLMError, match="no tool_use block"):
+        await client.call_with_tool(
+            system="x",
+            user_content=[{"type": "text", "text": "y"}],
+            tool={"name": "t", "description": "", "input_schema": {}},
+        )

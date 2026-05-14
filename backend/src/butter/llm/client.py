@@ -6,6 +6,10 @@ import anthropic
 DEFAULT_MODEL = "claude-sonnet-4-6"
 
 
+class LLMError(Exception):
+    """Raised when an LLM call returns an unusable response."""
+
+
 @dataclass(frozen=True)
 class ToolCall:
     name: str
@@ -20,7 +24,7 @@ class LLMClient:
         _anthropic: Any | None = None,
     ) -> None:
         self._model = model
-        self._client = _anthropic or anthropic.Anthropic(api_key=api_key)
+        self._client = _anthropic or anthropic.AsyncAnthropic(api_key=api_key)
 
     async def call_with_tool(
         self,
@@ -31,9 +35,8 @@ class LLMClient:
         cache_system: bool = True,
         max_tokens: int = 2048,
     ) -> ToolCall:
-        system_field: Any
         if cache_system:
-            system_field = [
+            system_field: list[dict[str, Any]] | str = [
                 {
                     "type": "text",
                     "text": system,
@@ -43,7 +46,7 @@ class LLMClient:
         else:
             system_field = system
 
-        response = self._client.messages.create(
+        response = await self._client.messages.create(
             model=self._model,
             max_tokens=max_tokens,
             system=system_field,
@@ -55,4 +58,4 @@ class LLMClient:
         for block in response.content:
             if getattr(block, "type", None) == "tool_use":
                 return ToolCall(name=block.name, input=dict(block.input))
-        raise RuntimeError("model returned no tool_use block")
+        raise LLMError("model returned no tool_use block")
