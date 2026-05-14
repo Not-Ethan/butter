@@ -1,4 +1,8 @@
 """Shared pytest fixtures."""
+import os
+
+os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+
 from collections.abc import AsyncIterator
 
 import pytest_asyncio
