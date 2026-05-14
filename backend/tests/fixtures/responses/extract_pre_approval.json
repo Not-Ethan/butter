@@ -1,0 +1,15 @@
+{
+  "parties": {
+    "buyers": [{ "role": "buyer", "name": "Jane Doe", "email": "jane@ex.com" }],
+    "lender": { "role": "lender", "name": "Acme Mortgage", "company": "Acme Mortgage Inc" }
+  },
+  "property": null,
+  "terms": { "price": null, "down_payment": 130000, "financing_type": "conventional" },
+  "situation_flags": {},
+  "confidences": {
+    "parties.buyers[0].name": 0.95,
+    "parties.lender.name": 0.97,
+    "terms.financing_type": 0.9,
+    "terms.down_payment": 0.85
+  }
+}
