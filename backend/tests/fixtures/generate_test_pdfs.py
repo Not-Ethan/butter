@@ -4,6 +4,12 @@ Run once (manually or as part of plan execution); commit the resulting PDFs.
 
 Usage:
     cd backend && uv run python tests/fixtures/generate_test_pdfs.py
+
+WARNING: ReportLab embeds /CreationDate and /ModDate timestamps in the
+output, so re-running this script produces a binary-different PDF on
+every run even when the page content is identical. The committed
+blank.pdf is intentionally static — do NOT regenerate and commit unless
+the form contents actually change.
 """
 from pathlib import Path
 
