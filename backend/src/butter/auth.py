@@ -1,4 +1,6 @@
+import logging
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Callable
 
 import jwt
@@ -8,11 +10,13 @@ from jwt import PyJWKClient
 
 from butter.config import get_settings
 
+logger = logging.getLogger(__name__)
+
 
 @dataclass(frozen=True)
 class ClerkUser:
     clerk_user_id: str
-    email: str
+    email: str | None = None
 
 
 JwksResolver = Callable[[str], RSAPublicKey]
@@ -39,13 +43,13 @@ class ClerkAuth:
             algorithms=["RS256"],
             audience=self._audience,
         )
-        return ClerkUser(
-            clerk_user_id=payload["sub"],
-            email=payload.get("email", ""),
-        )
+        sub = payload.get("sub")
+        if not sub:
+            raise jwt.InvalidTokenError("missing sub claim")
+        return ClerkUser(clerk_user_id=sub, email=payload.get("email"))
 
 
-def _httpx_jwks_resolver(jwks_url: str) -> JwksResolver:
+def _pyjwks_resolver(jwks_url: str) -> JwksResolver:
     client = PyJWKClient(jwks_url)
 
     def resolve(kid: str) -> RSAPublicKey:
@@ -55,9 +59,10 @@ def _httpx_jwks_resolver(jwks_url: str) -> JwksResolver:
     return resolve
 
 
+@lru_cache(maxsize=1)
 def get_clerk_auth() -> ClerkAuth:
     settings = get_settings()
-    resolver = _httpx_jwks_resolver(settings.clerk_jwks_url)
+    resolver = _pyjwks_resolver(settings.clerk_jwks_url)
     return ClerkAuth(audience=settings.clerk_audience, jwks_resolver=resolver)
 
 
@@ -71,4 +76,7 @@ async def require_user(
     try:
         return await auth.verify(token)
     except jwt.PyJWTError as exc:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(exc)) from exc
+        logger.info("jwt verification failed: %s", exc)
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED, "invalid or expired token"
+        ) from exc
