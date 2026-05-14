@@ -37,6 +37,21 @@ class IntakeOrchestrator:
         return ExtractionResult(doc_id=item.doc_id, kind=cls.kind, facts=facts)
 
     async def run(self, inputs: list[ExtractionInput]) -> list[ExtractionResult]:
+        """Run classify + extract for each input concurrently.
+
+        Uses asyncio.TaskGroup so a single failure cancels sibling tasks
+        rather than orphaning them. When exactly one task fails the original
+        exception is re-raised; multiple failures surface as the underlying
+        ExceptionGroup.
+        """
         if not inputs:
             return []
-        return await asyncio.gather(*(self._one(i) for i in inputs))
+
+        try:
+            async with asyncio.TaskGroup() as tg:
+                tasks = [tg.create_task(self._one(i)) for i in inputs]
+        except* Exception as eg:
+            if len(eg.exceptions) == 1:
+                raise eg.exceptions[0] from None
+            raise
+        return [t.result() for t in tasks]
