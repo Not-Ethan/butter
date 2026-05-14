@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     r2_secret_access_key: str = Field("", alias="R2_SECRET_ACCESS_KEY")
     r2_endpoint_url: str = Field("", alias="R2_ENDPOINT_URL")
     r2_bucket: str = Field("butter-artifacts", alias="R2_BUCKET")
+    forms_dir: str = Field("forms", alias="FORMS_DIR")
 
 
 @lru_cache(maxsize=1)

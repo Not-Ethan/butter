@@ -1,4 +1,4 @@
-from butter.forms.rationale import RationaleEntry, RationaleGenerator
+from butter.forms.rationale import RationaleGenerator
 from butter.forms.selection import SelectedForm, SelectionResult
 from butter.llm.client import ToolCall
 from butter.schemas.deal import Deal
