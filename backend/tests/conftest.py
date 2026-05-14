@@ -1,6 +1,1 @@
-import pytest
-
-
-@pytest.fixture(autouse=True)
-def _silence_anyio(monkeypatch):
-    yield
+"""Shared pytest fixtures. Extended in later tasks."""
