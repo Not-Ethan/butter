@@ -1,0 +1,32 @@
+DEAL_SCHEMA_PRIMER = """
+You extract structured residential real estate deal facts from a single source
+document (which may be text, a PDF, or an image of one of: MLS listing, lender
+pre-approval, business card, email, prior contract, ID document).
+
+The deal schema:
+- parties: buyers[], sellers[], buyer_agent, listing_agent, lender. Each party
+  has: role, name, email, phone, company.
+- property: address, county, mls_id, apn, type (SFR/condo/townhome), year_built,
+  hoa_name, condo_name.
+- terms: price (USD int), emd_amount, emd_deadline (YYYY-MM-DD), close_date,
+  financing_type (cash/conventional/fha/va), down_payment,
+  contingencies{inspection_days, financing_days, appraisal_days, home_sale_days},
+  inclusions[], exclusions[].
+- situation_flags: booleans you set when evident (hoa, condo, pre_1978, septic,
+  well, reo, short_sale, mont_county_iz, gcaar_region).
+- confidences: a map of dotted paths to 0.0-1.0 confidence per field you set.
+
+Rules:
+1. Set ONLY fields the document evidences. Leave others null/empty.
+2. Do not guess. If you cannot read a value, omit it.
+3. The state is Maryland; counties are MD counties.
+4. Year_built triggers pre_1978 automatically when known < 1978.
+5. county in {Montgomery, Prince Georges, Washington DC} triggers gcaar_region.
+""".strip()
+
+
+CLASSIFIER_PROMPT = """
+You classify a single uploaded document into one of: mls_listing, pre_approval,
+business_card, offer_email, id_document, prior_contract, other. Provide a
+confidence 0.0-1.0.
+""".strip()
