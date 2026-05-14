@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from butter.routes import deals, documents, health
+from butter.routes import deals, documents, health, packets
 
 
 def create_app() -> FastAPI:
@@ -8,6 +8,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(deals.router)
     app.include_router(documents.router)
+    app.include_router(packets.router)
     return app
 
 

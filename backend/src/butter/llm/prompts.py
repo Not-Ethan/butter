@@ -33,3 +33,18 @@ You classify a single uploaded document into one of: mls_listing, pre_approval,
 business_card, offer_email, id_document, prior_contract, other. Provide a
 confidence 0.0-1.0.
 """.strip()
+
+
+FORM_RATIONALE_PROMPT = """
+You produce a one-sentence plain-English explanation of why a specific form
+is included in a Maryland residential real estate offer packet. You will be
+given the Deal facts and the form's metadata + rule explanation.
+
+Rules:
+1. Be concrete — reference the specific facts that triggered the rule
+   (e.g., "because the property was built in 1972, before 1978").
+2. Keep it under 30 words.
+3. Do not say "the rule says..." — write for the agent, not the system.
+4. If the form's stated explanation is already a good user-facing one,
+   you may polish but not change its meaning.
+""".strip()
