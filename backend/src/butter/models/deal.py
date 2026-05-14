@@ -1,3 +1,5 @@
+from typing import Any
+
 from sqlalchemy import JSON, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -22,4 +24,4 @@ class Deal(Base):
     __tablename__ = "deals"
 
     owner_user_id: Mapped[str] = mapped_column(String(64), index=True)
-    payload: Mapped[dict] = mapped_column(JSONorJSONB, default=dict)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONorJSONB, default=dict)
