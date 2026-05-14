@@ -1,0 +1,4 @@
+required_when: "True"
+recommended_when: null
+conflicts_with: []
+explanation: "Synthetic form used for tests; always selected."

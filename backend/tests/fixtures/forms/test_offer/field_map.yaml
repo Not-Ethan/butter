@@ -1,0 +1,12 @@
+fields:
+  - pdf_field: buyer_name
+    deal_path: parties.buyers[0].name
+  - pdf_field: property_address
+    deal_path: property.address
+  - pdf_field: purchase_price
+    deal_path: terms.price
+    transform: currency_usd
+  - pdf_field: year_built
+    deal_path: property.year_built
+  - pdf_field: county
+    deal_path: property.county
