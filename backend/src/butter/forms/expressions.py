@@ -74,6 +74,8 @@ def _eval(node: ast.AST, ctx: dict[str, Any]) -> Any:
     if isinstance(node, ast.Subscript):
         target = _eval(node.value, ctx)
         key = _eval(node.slice, ctx)
+        if isinstance(key, str) and key.startswith("_"):
+            raise ExpressionError(f"dunder/private key access not allowed: {key}")
         try:
             return target[key]
         except (KeyError, IndexError, TypeError):
@@ -93,25 +95,31 @@ def _eval(node: ast.AST, ctx: dict[str, Any]) -> Any:
             return False
     if isinstance(node, ast.UnaryOp):
         operand = _eval(node.operand, ctx)
-        if isinstance(node.op, ast.Not):
-            return not operand
-        if isinstance(node.op, ast.USub):
-            return -operand
-        if isinstance(node.op, ast.UAdd):
-            return +operand
+        try:
+            if isinstance(node.op, ast.Not):
+                return not operand
+            if isinstance(node.op, ast.USub):
+                return -operand
+            if isinstance(node.op, ast.UAdd):
+                return +operand
+        except (TypeError, ValueError):
+            return None
     if isinstance(node, ast.BinOp):
         left = _eval(node.left, ctx)
         right = _eval(node.right, ctx)
-        if isinstance(node.op, ast.Add):
-            return left + right
-        if isinstance(node.op, ast.Sub):
-            return left - right
-        if isinstance(node.op, ast.Mult):
-            return left * right
-        if isinstance(node.op, ast.Div):
-            return left / right
-        if isinstance(node.op, ast.Mod):
-            return left % right
+        try:
+            if isinstance(node.op, ast.Add):
+                return left + right
+            if isinstance(node.op, ast.Sub):
+                return left - right
+            if isinstance(node.op, ast.Mult):
+                return left * right
+            if isinstance(node.op, ast.Div):
+                return left / right
+            if isinstance(node.op, ast.Mod):
+                return left % right
+        except (TypeError, ValueError, ZeroDivisionError):
+            return None
     if isinstance(node, ast.Compare):
         left = _eval(node.left, ctx)
         for op, comparator in zip(node.ops, node.comparators):

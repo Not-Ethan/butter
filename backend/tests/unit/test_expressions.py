@@ -93,6 +93,20 @@ def test_dunder_access_is_rejected():
         evaluate("obj.__class__", _ctx(obj=o))
 
 
+def test_dunder_subscript_key_is_rejected():
+    """Defense in depth: even though Call is blocked, don't allow
+    obj['__class__'] either."""
+    with pytest.raises(ExpressionError, match="not allowed"):
+        evaluate("obj['__class__']", _ctx(obj={"__class__": "x"}))
+
+
+def test_arithmetic_on_none_returns_none_not_typeerror():
+    """Sparse Deals: `property.year_built + 1` should not crash when
+    year_built is missing."""
+    assert evaluate("year + 1", _ctx(year=None)) is None
+    assert evaluate("-year", _ctx(year=None)) is None
+
+
 def test_import_is_rejected():
     with pytest.raises(ExpressionError):
         evaluate("__import__('os')", _ctx())
