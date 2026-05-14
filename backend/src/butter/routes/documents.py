@@ -1,5 +1,8 @@
+import asyncio
 import base64
+import logging
 import uuid
+from collections.abc import Awaitable
 from typing import Callable, Protocol
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
@@ -11,18 +14,22 @@ from butter.db import get_session
 from butter.intake.classifier import DocumentClassifier
 from butter.intake.extractor import DealFactsExtractor
 from butter.intake.merger import merge_partials
-from butter.intake.orchestrator import ExtractionInput, IntakeOrchestrator
+from butter.intake.orchestrator import ExtractionInput, ExtractionResult, IntakeOrchestrator
 from butter.intake.tiebreaker import CosmeticTiebreaker
 from butter.llm.client import LLMClient
 from butter.models import DealRow, Document, DocumentKind
 from butter.schemas.deal import Deal
 from butter.storage import StorageClient
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/deals", tags=["documents"])
+
+MAX_ARTIFACT_BYTES = 25 * 1024 * 1024  # 25 MB per file
 
 
 class _OrchestratorLike(Protocol):
-    async def run(self, inputs: list[ExtractionInput]): ...
+    async def run(self, inputs: list[ExtractionInput]) -> list[ExtractionResult]: ...
 
 
 class _TiebreakerLike(Protocol):
@@ -39,15 +46,16 @@ def get_storage() -> StorageClient:
     )
 
 
-# Dependency: a function that uploads bytes to object storage.
-PutArtifact = Callable[[str, bytes, str], None]
+# Async-friendly storage putter: returns an awaitable so the sync boto3
+# call doesn't block the event loop.
+PutArtifact = Callable[[str, bytes, str], Awaitable[None]]
 
 
 def get_put_artifact() -> PutArtifact:
     storage = get_storage()
 
-    def _put(key: str, body: bytes, content_type: str) -> None:
-        storage.put(key, body, content_type)
+    async def _put(key: str, body: bytes, content_type: str) -> None:
+        await asyncio.to_thread(storage.put, key, body, content_type)
 
     return _put
 
@@ -106,19 +114,23 @@ async def upload_artifacts(
     tiebreaker: _TiebreakerLike = Depends(get_tiebreaker),
     put_artifact: PutArtifact = Depends(get_put_artifact),
 ) -> dict:
-    if not artifacts:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "no artifacts uploaded")
-
     deal_row = await session.get(DealRow, deal_id)
     if deal_row is None or deal_row.owner_user_id != user.clerk_user_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
+    stored_keys: list[str] = []
     inputs: list[ExtractionInput] = []
     for upload in artifacts:
         body = await upload.read()
+        if len(body) > MAX_ARTIFACT_BYTES:
+            raise HTTPException(
+                status.HTTP_413_CONTENT_TOO_LARGE,
+                f"{upload.filename} exceeds {MAX_ARTIFACT_BYTES} bytes",
+            )
         ct = upload.content_type or "application/octet-stream"
         key = f"docs/{deal_id}/{uuid.uuid4()}-{upload.filename}"
-        put_artifact(key, body, ct)
+        await put_artifact(key, body, ct)
+        stored_keys.append(key)
         doc = Document(
             deal_id=deal_id,
             owner_user_id=user.clerk_user_id,
@@ -137,13 +149,24 @@ async def upload_artifacts(
             )
         )
 
-    results = await orchestrator.run(inputs)
+    try:
+        results = await orchestrator.run(inputs)
+    except Exception:
+        # DB will roll back on session close, but R2 objects are orphaned;
+        # log the keys so an operator can reclaim them.
+        logger.exception(
+            "intake orchestrator failed for deal_id=%s; orphan R2 keys: %s",
+            deal_id,
+            stored_keys,
+        )
+        raise
+
     deal = merge_partials(results)
     deal = await tiebreaker.resolve(deal)
 
     for r in results:
         doc = await session.get(Document, r.doc_id)
-        if doc:
+        if doc is not None:
             doc.kind = r.kind
 
     deal_row.payload = deal.model_dump(mode="json")

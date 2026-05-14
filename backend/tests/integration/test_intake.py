@@ -54,9 +54,10 @@ def _app_with(engine, user: ClerkUser):
     app.dependency_overrides[require_user] = lambda: user
     app.dependency_overrides[get_orchestrator] = lambda: _StubOrchestrator()
     app.dependency_overrides[get_tiebreaker] = lambda: _NoopTiebreaker()
-    app.dependency_overrides[get_put_artifact] = lambda: (
-        lambda key, body, ct: None  # no-op storage
-    )
+    async def _noop_put(key, body, ct):
+        return None
+
+    app.dependency_overrides[get_put_artifact] = lambda: _noop_put
     return app
 
 
@@ -102,13 +103,27 @@ async def test_intake_returns_404_for_wrong_owner(db_engine):
     assert resp.status_code == 404
 
 
-async def test_intake_rejects_empty_artifact_list(db_engine):
+async def test_intake_rejects_missing_artifacts(db_engine):
     user = ClerkUser(clerk_user_id="user_1", email="agent@example.com")
     app = _app_with(db_engine, user)
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         deal_id = (await client.post("/deals", json={})).json()["id"]
-        # FastAPI requires at least one file for list[UploadFile], so we
-        # send a request without any 'artifacts' parts — that yields 422.
+        # FastAPI rejects with 422 when the required artifacts form field
+        # is missing entirely.
         resp = await client.post(f"/deals/{deal_id}/artifacts")
-    assert resp.status_code in (400, 422)
+    assert resp.status_code == 422
+
+
+async def test_intake_rejects_oversize_artifact(db_engine):
+    user = ClerkUser(clerk_user_id="user_1", email="agent@example.com")
+    app = _app_with(db_engine, user)
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        deal_id = (await client.post("/deals", json={})).json()["id"]
+        from butter.routes.documents import MAX_ARTIFACT_BYTES
+
+        big = b"x" * (MAX_ARTIFACT_BYTES + 1)
+        files = [("artifacts", ("big.txt", big, "text/plain"))]
+        resp = await client.post(f"/deals/{deal_id}/artifacts", files=files)
+    assert resp.status_code == 413
