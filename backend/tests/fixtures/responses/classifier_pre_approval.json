@@ -1,0 +1,16 @@
+{
+  "id": "msg_test_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-4-6",
+  "content": [
+    {
+      "type": "tool_use",
+      "id": "tu_1",
+      "name": "classify_document",
+      "input": { "kind": "pre_approval", "confidence": 0.97 }
+    }
+  ],
+  "stop_reason": "tool_use",
+  "usage": { "input_tokens": 1200, "output_tokens": 30, "cache_read_input_tokens": 1100 }
+}

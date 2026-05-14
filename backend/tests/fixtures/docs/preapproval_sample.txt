@@ -1,0 +1,7 @@
+Acme Mortgage Co.
+Pre-Approval Letter
+
+This letter certifies that Jane Doe (jane.doe@example.com) is pre-approved for
+a conventional loan of up to $520,000 with $130,000 down. Term: 30 years.
+
+Loan officer: Mark Rivera | Acme Mortgage | mark@acmemtg.com | (240) 555-0099

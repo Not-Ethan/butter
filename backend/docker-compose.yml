@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: butter
+      POSTGRES_PASSWORD: butter
+      POSTGRES_DB: butter
+    ports:
+      - "5432:5432"
+    volumes:
+      - butter_pgdata:/var/lib/postgresql/data
+volumes:
+  butter_pgdata: {}
