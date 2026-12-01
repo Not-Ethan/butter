@@ -144,7 +144,7 @@ def test_form_template_composes_pieces():
 - [ ] **Step 2: Run to verify fail**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_form_schemas.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_form_schemas.py -v
 ```
 Expected: FAIL — `ModuleNotFoundError: No module named 'butter.forms.schemas'`.
 
@@ -198,15 +198,15 @@ class FormTemplate(BaseModel):
 - [ ] **Step 4: Run to verify pass**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_form_schemas.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_form_schemas.py -v
 ```
 Expected: all PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git -C /Users/Ethan_1/butter add backend/
-git -C /Users/Ethan_1/butter commit -m "feat(forms): Pydantic schemas for form templates"
+git -C /path/to/butter add backend/
+git -C /path/to/butter commit -m "feat(forms): Pydantic schemas for form templates"
 ```
 
 ---
@@ -331,7 +331,7 @@ def test_syntax_error_surfaces_as_expression_error():
 - [ ] **Step 2: Run to verify fail**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_expressions.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_expressions.py -v
 ```
 Expected: FAIL — missing module.
 
@@ -493,15 +493,15 @@ def _resolve_attr(target: Any, attr: str) -> Any:
 - [ ] **Step 4: Run to verify pass**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_expressions.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_expressions.py -v
 ```
 Expected: all PASS (16 tests).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git -C /Users/Ethan_1/butter add backend/
-git -C /Users/Ethan_1/butter commit -m "feat(forms): safe ast-based expression evaluator for selection rules"
+git -C /path/to/butter add backend/
+git -C /path/to/butter commit -m "feat(forms): safe ast-based expression evaluator for selection rules"
 ```
 
 ---
@@ -578,7 +578,7 @@ def test_unknown_transform_raises():
 - [ ] **Step 2: Run to verify fail**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_transforms.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_transforms.py -v
 ```
 Expected: FAIL — missing module.
 
@@ -678,15 +678,15 @@ def _phone_us(v: Any) -> str:
 - [ ] **Step 4: Run to verify pass**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_transforms.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_transforms.py -v
 ```
 Expected: all PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git -C /Users/Ethan_1/butter add backend/
-git -C /Users/Ethan_1/butter commit -m "feat(forms): field-value transforms registry"
+git -C /path/to/butter add backend/
+git -C /path/to/butter commit -m "feat(forms): field-value transforms registry"
 ```
 
 ---
@@ -759,7 +759,7 @@ def test_missing_with_no_fallback_no_transform():
 - [ ] **Step 2: Run to verify fail**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_field_evaluator.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_field_evaluator.py -v
 ```
 Expected: FAIL — missing module.
 
@@ -830,15 +830,15 @@ def _split_path(path: str) -> list[tuple[str, list[int]]]:
 - [ ] **Step 4: Run to verify pass**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_field_evaluator.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_field_evaluator.py -v
 ```
 Expected: all PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git -C /Users/Ethan_1/butter add backend/
-git -C /Users/Ethan_1/butter commit -m "feat(forms): field evaluator resolves Deal paths and applies transforms"
+git -C /path/to/butter add backend/
+git -C /path/to/butter commit -m "feat(forms): field evaluator resolves Deal paths and applies transforms"
 ```
 
 ---
@@ -954,7 +954,7 @@ def test_explanation_carries_through():
 - [ ] **Step 2: Run to verify fail**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_selection.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_selection.py -v
 ```
 Expected: FAIL — missing module.
 
@@ -1035,15 +1035,15 @@ class SelectionEngine:
 - [ ] **Step 4: Run to verify pass**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_selection.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_selection.py -v
 ```
 Expected: all PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git -C /Users/Ethan_1/butter add backend/
-git -C /Users/Ethan_1/butter commit -m "feat(forms): selection engine with conflicts_with resolution"
+git -C /path/to/butter add backend/
+git -C /path/to/butter commit -m "feat(forms): selection engine with conflicts_with resolution"
 ```
 
 ---
@@ -1073,7 +1073,7 @@ Append to `[project.optional-dependencies].dev`:
 
 Reinstall:
 ```bash
-cd /Users/Ethan_1/butter/backend && uv pip install -e ".[dev]"
+cd /path/to/butter/backend && uv pip install -e ".[dev]"
 ```
 
 - [ ] **Step 2: Write the test PDF generator script**
@@ -1126,13 +1126,13 @@ if __name__ == "__main__":
 - [ ] **Step 3: Run the generator**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run python tests/fixtures/generate_test_pdfs.py
+cd /path/to/butter/backend && uv run python tests/fixtures/generate_test_pdfs.py
 ```
 Expected: prints the output path; the PDF exists and is non-empty.
 
 Verify:
 ```bash
-ls -la /Users/Ethan_1/butter/backend/tests/fixtures/forms/test_offer/blank.pdf
+ls -la /path/to/butter/backend/tests/fixtures/forms/test_offer/blank.pdf
 ```
 
 - [ ] **Step 4: Write the failing test**
@@ -1187,7 +1187,7 @@ def test_fill_with_unknown_field_is_silent_no_op():
 - [ ] **Step 5: Run to verify fail**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_pdf_ops.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_pdf_ops.py -v
 ```
 Expected: FAIL — missing module.
 
@@ -1241,15 +1241,15 @@ def fill_acroform_fields(pdf_bytes: bytes, values: dict[str, str]) -> bytes:
 - [ ] **Step 7: Run to verify pass**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_pdf_ops.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_pdf_ops.py -v
 ```
 Expected: all PASS.
 
 - [ ] **Step 8: Commit**
 
 ```bash
-git -C /Users/Ethan_1/butter add backend/
-git -C /Users/Ethan_1/butter commit -m "feat(forms): pypdf acroform read/fill wrappers + test fixtures"
+git -C /path/to/butter add backend/
+git -C /path/to/butter commit -m "feat(forms): pypdf acroform read/fill wrappers + test fixtures"
 ```
 
 ---
@@ -1349,7 +1349,7 @@ def test_fill_with_missing_deal_data_leaves_blank():
 - [ ] **Step 2: Run to verify fail**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_filler.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_filler.py -v
 ```
 Expected: FAIL — missing module.
 
@@ -1374,15 +1374,15 @@ def fill(template: FormTemplate, blank_pdf_bytes: bytes, deal: Deal) -> bytes:
 - [ ] **Step 4: Run to verify pass**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_filler.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_filler.py -v
 ```
 Expected: all PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git -C /Users/Ethan_1/butter add backend/
-git -C /Users/Ethan_1/butter commit -m "feat(forms): deterministic filler — Deal + FormTemplate → filled PDF"
+git -C /path/to/butter add backend/
+git -C /path/to/butter commit -m "feat(forms): deterministic filler — Deal + FormTemplate → filled PDF"
 ```
 
 ---
@@ -1475,7 +1475,7 @@ def test_store_missing_template_raises():
 - [ ] **Step 3: Run to verify fail**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_store.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_store.py -v
 ```
 Expected: FAIL — missing module.
 
@@ -1532,15 +1532,15 @@ class FormTemplateStore:
 - [ ] **Step 5: Run to verify pass**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_store.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_store.py -v
 ```
 Expected: all PASS.
 
 - [ ] **Step 6: Commit**
 
 ```bash
-git -C /Users/Ethan_1/butter add backend/
-git -C /Users/Ethan_1/butter commit -m "feat(forms): disk-backed FormTemplateStore"
+git -C /path/to/butter add backend/
+git -C /path/to/butter commit -m "feat(forms): disk-backed FormTemplateStore"
 ```
 
 ---
@@ -1644,7 +1644,7 @@ async def test_empty_selection_returns_empty():
 - [ ] **Step 3: Run to verify fail**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_rationale.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_rationale.py -v
 ```
 Expected: FAIL — missing module.
 
@@ -1711,15 +1711,15 @@ class RationaleGenerator:
 - [ ] **Step 5: Run to verify pass**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_rationale.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_rationale.py -v
 ```
 Expected: all PASS.
 
 - [ ] **Step 6: Commit**
 
 ```bash
-git -C /Users/Ethan_1/butter add backend/
-git -C /Users/Ethan_1/butter commit -m "feat(forms): LLM rationale generator for selection results"
+git -C /path/to/butter add backend/
+git -C /path/to/butter commit -m "feat(forms): LLM rationale generator for selection results"
 ```
 
 ---
@@ -1774,7 +1774,7 @@ def test_draft_field_map_guesses_common_deal_paths():
 - [ ] **Step 2: Run to verify fail**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_inspect_pdf.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_inspect_pdf.py -v
 ```
 Expected: FAIL.
 
@@ -1858,15 +1858,15 @@ if __name__ == "__main__":
 - [ ] **Step 4: Run to verify pass**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_inspect_pdf.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_inspect_pdf.py -v
 ```
 Expected: all PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git -C /Users/Ethan_1/butter add backend/
-git -C /Users/Ethan_1/butter commit -m "feat(forms): inspect_pdf CLI drafts field_map.yaml from blank PDF"
+git -C /path/to/butter add backend/
+git -C /path/to/butter commit -m "feat(forms): inspect_pdf CLI drafts field_map.yaml from blank PDF"
 ```
 
 ---
@@ -1934,7 +1934,7 @@ def test_no_findings_when_everything_clean():
 - [ ] **Step 2: Run to verify fail**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_lint_rules.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_lint_rules.py -v
 ```
 Expected: FAIL.
 
@@ -2050,15 +2050,15 @@ if __name__ == "__main__":
 - [ ] **Step 4: Run to verify pass**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/unit/test_lint_rules.py -v
+cd /path/to/butter/backend && uv run pytest tests/unit/test_lint_rules.py -v
 ```
 Expected: all PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git -C /Users/Ethan_1/butter add backend/
-git -C /Users/Ethan_1/butter commit -m "feat(forms): lint_rules CLI for dead rules and orphan flags"
+git -C /path/to/butter add backend/
+git -C /path/to/butter commit -m "feat(forms): lint_rules CLI for dead rules and orphan flags"
 ```
 
 ---
@@ -2194,7 +2194,7 @@ async def test_filled_pdf_contains_deal_data(db_engine):
 - [ ] **Step 3: Run to verify fail**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest tests/integration/test_packet_endpoint.py -v
+cd /path/to/butter/backend && uv run pytest tests/integration/test_packet_endpoint.py -v
 ```
 Expected: FAIL — missing route module.
 
@@ -2315,23 +2315,23 @@ app = create_app()
 - [ ] **Step 5: Run all tests**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run pytest -v
+cd /path/to/butter/backend && uv run pytest -v
 ```
 Expected: every test passes — 48 from Plan 1 + new Plan 2 tests = ~75 total.
 
 - [ ] **Step 6: Ruff clean**
 
 ```bash
-cd /Users/Ethan_1/butter/backend && uv run ruff check src tests
+cd /path/to/butter/backend && uv run ruff check src tests
 ```
 Fix any issues with `uv run ruff check --fix src tests`.
 
 - [ ] **Step 7: Commit + push**
 
 ```bash
-git -C /Users/Ethan_1/butter add backend/
-git -C /Users/Ethan_1/butter commit -m "feat(forms): POST /deals/{id}/packet endpoint + e2e test"
-git -C /Users/Ethan_1/butter push origin plan-2-forms-and-filler
+git -C /path/to/butter add backend/
+git -C /path/to/butter commit -m "feat(forms): POST /deals/{id}/packet endpoint + e2e test"
+git -C /path/to/butter push origin plan-2-forms-and-filler
 ```
 
 ---
